@@ -21,6 +21,13 @@ pub enum AlphaEventKind {
     /// imbalance, correlated-asset residual) key off this one kind, the
     /// same way every weather source keys off `Weather`.
     ReferenceAsset,
+    /// Live match state for an in-progress sporting event — score, current
+    /// server, and a three-valued break-point flag. Added for the live
+    /// tennis source, which keys off this one kind the same way every
+    /// weather source keys off `Weather`; it is deliberately distinct from
+    /// `ReferenceAsset` (a price-tick domain) because a match scoreboard is
+    /// not a priced instrument.
+    LiveMatch,
 }
 
 /// The common envelope every external fact arrives in, regardless of

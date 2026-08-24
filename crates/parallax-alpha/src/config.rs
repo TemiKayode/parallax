@@ -28,6 +28,34 @@ pub struct NewsConfig {
     pub sensitivity: f64,
 }
 
+/// Offline-fitted constants for the live tennis match-state source. Held
+/// standalone rather than as a field of [`AlphaConfig`] on purpose: unlike
+/// weather/econ/news, this source is built on a third-party live feed
+/// (the Live Tennis API's free tier) and is not part of the PARALLAX/
+/// APERTURE offline-research export whose exact byte shape the Python
+/// `export_config` suite pins. Adding it to `AlphaConfig` would break that
+/// shared fixture; injecting it separately keeps the source config-driven
+/// (the break-point nudge magnitude, its uncertainty, and the stale-streak
+/// thresholds all ship as data) without touching the pinned contract.
+///
+/// No secret lives here: the free-tier API key is injected at the
+/// ingestion layer as the `X-API-Key` header, never in an alpha-source
+/// config.
+#[derive(Debug, Clone, Deserialize)]
+pub struct TennisConfig {
+    /// Magnitude of the log-odds nudge a live break point applies.
+    pub break_point_log_odds: f64,
+    /// Uncertainty (log-odds space) attached to that nudge.
+    pub base_std_dev: f64,
+    /// Stale-poll streak length at which the quote starts widening.
+    pub stale_widen_after: u32,
+    /// Stale-poll streak length at which the quote is pulled entirely.
+    pub stale_pull_after: u32,
+    /// How much each stale poll past `stale_widen_after` grows the widen
+    /// factor.
+    pub stale_widen_step: f64,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct AlphaConfig {
     pub weather: WeatherConfig,
